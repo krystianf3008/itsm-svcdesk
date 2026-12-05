@@ -1,0 +1,46 @@
+11:31:41 candidate itsmlab.local/lab6-candidate:42cc1374849d, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy canary
+11:31:41 config: SLO window 30d; availability 0.99 (max burn 5); latency 0.95 under 0.09s (max burn 2); min_requests 150; interval 5s; timeout 170s; steps 10 50 % for 45 20 s
+11:31:41 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+11:31:41 gate thresholds: availability bad share > 0.05; latency bad share > 0.1
+ Container itsmlab6-4eab2a58-svcdesk-canary-1 Recreate 
+ Container itsmlab6-4eab2a58-svcdesk-canary-1 Recreated 
+ Container itsmlab6-4eab2a58-svcdesk-canary-1 Starting 
+ Container itsmlab6-4eab2a58-svcdesk-canary-1 Started 
+ Container itsmlab6-4eab2a58-svcdesk-canary-1 Waiting 
+ Container itsmlab6-4eab2a58-svcdesk-canary-1 Healthy 
+11:31:42 svcdesk-canary runs itsmlab.local/lab6-candidate:42cc1374849d
+11:31:42 action [closed-loop] start svcdesk-canary with the candidate at weight 0
+11:31:42 weights now 0 0 100
+11:31:42 action [closed-loop] set weights 0/0/100 (shadow: mirror live searches to the candidate, discard its answers)
+11:31:57 shadow at 15s: 460.685 mirrored searches; availability bad 0 (0); latency bad 18.52 (0.04020100503)
+11:31:57 action [read-only] read mirrored SLIs from Prometheus (shadow): 460.685 searches, availability bad share 0, latency bad share 0.04020100503
+11:31:57 weights now 90 10 0
+11:31:57 action [closed-loop] set weights 90 10 0 (step 1/2)
+11:32:08 step 1/2 at 10%, 10s: 176 canary searches; availability bad 0 (0 vs 0.05); latency bad 4 (0.02272727273 vs 0.1)
+11:32:08 action [read-only] read canary SLIs from Prometheus: 176 searches over 10s, availability bad share 0, latency bad share 0.02272727273
+11:32:13 step 1/2 at 10%, 16s: 136.53333333333333 canary searches; availability bad 0 (0 vs 0.05); latency bad 4.266666667 (0.03125 vs 0.1)
+11:32:13 action [read-only] read canary SLIs from Prometheus: 136.53333333333333 searches over 16s, availability bad share 0, latency bad share 0.03125
+11:32:18 step 1/2 at 10%, 21s: 155.4 canary searches; availability bad 1.05 (0.006756756757 vs 0.05); latency bad 6.3 (0.04054054054 vs 0.1)
+11:32:18 action [read-only] read canary SLIs from Prometheus: 155.4 searches over 21s, availability bad share 0.006756756757, latency bad share 0.04054054054
+11:32:23 step 1/2 at 10%, 26s: 174.72 canary searches; availability bad 1.04 (0.005952380952 vs 0.05); latency bad 6.24 (0.03571428571 vs 0.1)
+11:32:23 action [read-only] read canary SLIs from Prometheus: 174.72 searches over 26s, availability bad share 0.005952380952, latency bad share 0.03571428571
+11:32:29 step 1/2 at 10%, 31s: 194.26666666666668 canary searches; availability bad 1.0333333333333334 (0.005319148936 vs 0.05); latency bad 9.3 (0.04787234043 vs 0.1)
+11:32:29 action [read-only] read canary SLIs from Prometheus: 194.26666666666668 searches over 31s, availability bad share 0.005319148936, latency bad share 0.04787234043
+11:32:34 step 1/2 at 10%, 37s: 219.88571428571427 canary searches; availability bad 1.0571428571428572 (0.004807692308 vs 0.05); latency bad 10.57142857 (0.04807692307 vs 0.1)
+11:32:34 action [read-only] read canary SLIs from Prometheus: 219.88571428571427 searches over 37s, availability bad share 0.004807692308, latency bad share 0.04807692307
+11:32:39 step 1/2 at 10%, 42s: 239.40000000000003 canary searches; availability bad 1.05 (0.004385964912 vs 0.05); latency bad 10.5 (0.04385964912 vs 0.1)
+11:32:39 action [read-only] read canary SLIs from Prometheus: 239.40000000000003 searches over 42s, availability bad share 0.004385964912, latency bad share 0.04385964912
+11:32:44 step 1/2 at 10%, 47s: 259.02222222222224 canary searches; availability bad 1.0444444444444445 (0.004032258065 vs 0.05); latency bad 14.62222222 (0.05645161289 vs 0.1)
+11:32:44 action [read-only] read canary SLIs from Prometheus: 259.02222222222224 searches over 47s, availability bad share 0.004032258065, latency bad share 0.05645161289
+11:32:45 weights now 50 50 0
+11:32:45 action [closed-loop] set weights 50 50 0 (step 2/2)
+11:32:55 step 2/2 at 50%, 10s: 200 canary searches; availability bad 0 (0 vs 0.05); latency bad 2 (0.01 vs 0.1)
+11:32:55 action [read-only] read canary SLIs from Prometheus: 200 searches over 10s, availability bad share 0, latency bad share 0.01
+11:33:00 step 2/2 at 50%, 15s: 300 canary searches; availability bad 0 (0 vs 0.05); latency bad 9 (0.03 vs 0.1)
+11:33:00 action [read-only] read canary SLIs from Prometheus: 300 searches over 15s, availability bad share 0, latency bad share 0.03
+11:33:05 step 2/2 at 50%, 20s: 400 canary searches; availability bad 0 (0 vs 0.05); latency bad 10.66666667 (0.02666666667 vs 0.1)
+11:33:05 action [read-only] read canary SLIs from Prometheus: 400 searches over 20s, availability bad share 0, latency bad share 0.02666666667
+11:33:05 weights now 0 100 0
+11:33:05 action [closed-loop] set weights 0 100 0 (promote)
+11:33:05 record: /tmp/itsmlab6-68pvab6e/run-2-rc.2/record/CHANGE.md
+11:33:05 outcome: promoted - all 2 steps passed: the last at weight 50% with both SLIs within threshold over at least 150 canary searches (85 s)

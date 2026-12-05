@@ -479,8 +479,11 @@ if (( SHADOW_ENABLED )); then
     if (( s_elapsed < 10 )); then sleep "$INTERVAL_S"; continue; fi
     s_at=$(( $(now_s) - 2 ))
     if (( s_elapsed >= HANG_WINDOW_S )); then
-      s_recent=$(prom_query "sum(increase(http_server_request_duration_seconds_count{$CANARY_SEL}[${HANG_WINDOW_S}s]))" "$s_at")
-      s_hang_rc=$?
+      if s_recent=$(prom_query "sum(increase(http_server_request_duration_seconds_count{$CANARY_SEL}[${HANG_WINDOW_S}s]))" "$s_at"); then
+        s_hang_rc=0
+      else
+        s_hang_rc=$?
+      fi
       if (( s_hang_rc == 2 )) || { (( s_hang_rc == 0 )) && check "$s_recent < 0.5"; }; then
         if [[ -z $shadow_hang_since ]]; then shadow_hang_since=$(now_s); fi
         if (( $(now_s) - shadow_hang_since >= HANG_GRACE_S )); then
@@ -540,8 +543,11 @@ while (( step_i < n_steps )); do
     # the reference gate used a 15 s window for exactly this). Skip it until the window itself fits inside the
     # step (elapsed >= HANG_WINDOW_S), so it never reads into the previous step's weight (trap 4).
     if (( elapsed >= HANG_WINDOW_S )); then
-      recent=$(prom_query "sum(increase(http_server_request_duration_seconds_count{$CANARY_SEL}[${HANG_WINDOW_S}s]))" "$at")
-      hang_rc=$?
+      if recent=$(prom_query "sum(increase(http_server_request_duration_seconds_count{$CANARY_SEL}[${HANG_WINDOW_S}s]))" "$at"); then
+        hang_rc=0
+      else
+        hang_rc=$?
+      fi
       # A series that already exists but stopped moving gives rc=0 with recent=0 exactly - a real zero, not "no
       # data" (that status is reserved for a series that does not exist yet, before the first scrape). Both mean
       # the same thing here: nothing arrived in the last HANG_WINDOW_S seconds, so both are the hang's signature.

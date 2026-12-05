@@ -1,0 +1,20 @@
+11:34:01 candidate itsmlab.local/lab6-candidate:000833d03963, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy canary
+11:34:01 config: SLO window 30d; availability 0.99 (max burn 5); latency 0.95 under 0.09s (max burn 2); min_requests 150; interval 5s; timeout 170s; steps 10 50 % for 45 20 s
+11:34:01 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+11:34:01 gate thresholds: availability bad share > 0.05; latency bad share > 0.1
+ Container itsmlab6-4eab2a58-svcdesk-canary-1 Recreate 
+ Container itsmlab6-4eab2a58-svcdesk-canary-1 Recreated 
+ Container itsmlab6-4eab2a58-svcdesk-canary-1 Starting 
+ Container itsmlab6-4eab2a58-svcdesk-canary-1 Started 
+ Container itsmlab6-4eab2a58-svcdesk-canary-1 Waiting 
+ Container itsmlab6-4eab2a58-svcdesk-canary-1 Healthy 
+11:34:02 svcdesk-canary runs itsmlab.local/lab6-candidate:000833d03963
+11:34:02 action [closed-loop] start svcdesk-canary with the candidate at weight 0
+11:34:02 weights now 0 0 100
+11:34:02 action [closed-loop] set weights 0/0/100 (shadow: mirror live searches to the candidate, discard its answers)
+11:34:18 shadow at 15s: 397.02 mirrored searches; availability bad 0 (0); latency bad 183.24 (0.4615384615)
+11:34:18 action [read-only] read mirrored SLIs from Prometheus (shadow): 397.02 searches, availability bad share 0, latency bad share 0.4615384615
+11:34:18 weights now 100 0 0
+11:34:18 action [closed-loop] set weights 100 0 0 (roll back)
+11:34:18 record: /tmp/itsmlab6-68pvab6e/run-3-rc.3/record/CHANGE.md
+11:34:18 outcome: rolled-back - caught in the shadow: latency 183.24 of 397.02 mirrored searches slower than 0.09s (0.4615384615) against a 0.1 threshold, with no user ever routed to the candidate (17 s)
