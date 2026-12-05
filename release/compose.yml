@@ -1,0 +1,131 @@
+# ai-generated: 10% - course template unchanged but for my login and my Lab 3 ladder, both typed by hand
+# The Lab 6 release stack (RELEASE-SPEC.md R-01 to R-06). Copy it to release/compose.yml in your repository and
+# change the two lines marked "yours": your login and your Lab 3 ladder.
+#
+#   docker compose -f release/compose.yml up -d --wait      # edge (Caddy) on localhost:8080, Prometheus on :9090
+#   ./itsmlab.sh traffic 6                                  # the course's traffic through edge, a table every 5 s
+#   docker compose -f release/compose.yml down -v           # stop it; -v also drops Prometheus's data
+#
+# Other host ports: RELEASE_PORT=18080 PROMETHEUS_PORT=19090 docker compose -f release/compose.yml up -d --wait
+#
+# svcdesk 2.0.0 serves every request (weights 100 0). svcdesk-canary runs the same build at weight 0 until your
+# deploy.sh replaces it with a candidate (R-14):  CANARY_IMAGE=<ref> docker compose up -d --no-deps svcdesk-canary
+# Weights change only through Caddy's admin API on edge:2019 (R-14). It is not published on your machine; the
+# skeleton reaches it with `docker compose exec -T edge curl http://127.0.0.1:2019/...`, and the course's runner
+# from the stack's network as http://edge:2019.
+#
+# R-01: no bind mounts (configuration is inline, under configs:), and every published port takes its host port from
+# a variable with a default. R-03: the two svcdesk services differ in `image` only - both come from x-svcdesk
+# below, so anything you add there reaches both. Never set SVCDESK_V2_SEED.
+name: svcdesk-release
+
+x-svcdesk: &svcdesk
+  environment:
+    KB_INDEX_URL: http://kb-index:8080
+    # yours: Lab 3's own ladder (src/svcdesk/metrics.py), which contains the 0.09 s threshold of my slo.md (R-05).
+    SVCDESK_BUCKETS: "0.005,0.01,0.015,0.02,0.025,0.03,0.035,0.04,0.05,0.06,0.07,0.08,0.09,0.095,0.1,0.105,0.11,0.115,0.12,0.125,0.13,0.135,0.14,0.2,0.5,1.0"
+  depends_on:
+    kb-index:
+      condition: service_started
+  restart: unless-stopped
+
+services:
+  edge:
+    image: caddy:2.11.4
+    ports:
+      - "${RELEASE_PORT:-8080}:8080"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    depends_on: [svcdesk-stable, svcdesk-canary, shadow]
+
+  # Stretch 1 (R-29): a third upstream behind edge. Caddy 2.11.4 cannot mirror itself (issue #4211), so nginx
+  # does: weights (0, 0, 100) send every live search through nginx to svcdesk-stable, with a copy mirrored to
+  # svcdesk-canary and thrown away, before any user search ever reaches the candidate directly.
+  shadow:
+    image: nginx:1.30.5-alpine
+    configs:
+      - source: nginx
+        target: /etc/nginx/nginx.conf
+
+  svcdesk-stable:
+    <<: *svcdesk
+    image: ghcr.io/swasik/svcdesk-v2-seeded:2.0.0
+
+  svcdesk-canary:
+    <<: *svcdesk
+    image: ${CANARY_IMAGE:-ghcr.io/swasik/svcdesk-v2-seeded:2.0.0}
+
+  kb-index:                                          # Lab 3's dependency; no healthcheck: the image has no shell
+    image: ghcr.io/swasik/seeded-toxic:2026
+    environment:
+      SEEDED_TOXIC_LOGIN: krystianf3008               # yours: your GitHub login, as in Lab 3
+
+  prometheus:
+    image: prom/prometheus:v3.15.0
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    configs:
+      - source: prometheus
+        target: /etc/prometheus/prometheus.yml
+
+configs:
+  # Caddy's configuration at start. deploy.sh replaces it at run time through the admin API (POST /load); the
+  # skeleton loads this same text with other weights. Keep `admin 0.0.0.0:2019`: without it the admin API listens on
+  # the container's own localhost only. Never `weighted_round_robin 0 0` (R-06). A `$` in this block is written `$$`
+  # (Compose would substitute it).
+  caddyfile:
+    content: |
+      {
+      	admin 0.0.0.0:2019
+      }
+      :8080 {
+      	reverse_proxy svcdesk-stable:8080 svcdesk-canary:8080 shadow:8080 {
+      		lb_policy weighted_round_robin 100 0 0
+      	}
+      }
+  # Two tracks, one job (R-05): your Lab 3 queries on job="svcdesk" still see the whole service, and one more
+  # matcher, track="canary" or track="stable", splits it.
+  # nginx (Stretch 1): `$$` because Compose would otherwise substitute a lone `$`. `resolver` + `set $$canary ...`
+  # re-resolve svcdesk-canary's address on every request, because deploy.sh recreates that container and a
+  # literal proxy_pass would mirror to the old one forever. `keepalive_timeout 0`: nginx only finishes a request
+  # once its mirror subrequest ends, and on a kept-alive connection the next user request would wait for a slow
+  # or hung candidate's mirror; one connection per request keeps that off every user's path. The mirror's own
+  # timeouts (200/200/300 ms) abandon a held search quickly - the candidate still does its work and observes it.
+  nginx:
+    content: |
+      events {}
+      http {
+        access_log off;
+        resolver 127.0.0.11 valid=5s ipv6=off;
+        server {
+          listen 8080;
+          keepalive_timeout 0;
+          location / {
+            mirror /mirror;
+            mirror_request_body off;
+            set $$stable svcdesk-stable:8080;
+            proxy_pass http://$$stable;
+          }
+          location = /mirror {
+            internal;
+            set $$canary svcdesk-canary:8080;
+            proxy_pass http://$$canary$$request_uri;
+            proxy_connect_timeout 200ms;
+            proxy_send_timeout 200ms;
+            proxy_read_timeout 300ms;
+          }
+        }
+      }
+  prometheus:
+    content: |
+      global:
+        scrape_interval: 5s
+        evaluation_interval: 5s
+      scrape_configs:
+        - job_name: svcdesk
+          static_configs:
+            - targets: ["svcdesk-stable:8080"]
+              labels: {track: stable}
+            - targets: ["svcdesk-canary:8080"]
+              labels: {track: canary}

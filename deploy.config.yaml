@@ -1,0 +1,22 @@
+# ai-generated: 30% - Claude Code proposed the burn rates and step shape from my own slo.md and kb-index floor; I chose the final numbers and reviewed the arithmetic in BLAST-RADIUS.md
+# deploy.config.yaml - the plan and the thresholds of my release (RELEASE-SPEC.md R-07 to R-11).
+# baselines: {lab3: student} - these four numbers are copied verbatim from my accepted Lab 3 slo.md:
+# window 30d, availability objective 0.99, latency objective 0.95, threshold_seconds 0.09 (my service's own
+# q = 111.9 ms gap, see slo.md). kb-index's floor at this login is 0.15-0.4 % errors and, on an unremarkable day,
+# about 4 % of searches past 90 ms (slo.md's own "~96 % under 46 ms, slow mode 96-134 ms" measurement).
+lab6_deploy:
+  slo:                                  # R-08, R-09: equal to my Lab 3 baseline's slo.md, to 1e-9
+    window: 30d
+    availability: {objective: 0.99}
+    latency: {objective: 0.95, threshold_seconds: 0.09}
+  gate:                                 # R-09: max_burn_rate >= 1, and max_burn_rate x (1 - objective) <= 0.20
+    availability: {max_burn_rate: 5}    # a step fails when the canary's 5xx share exceeds 5 x (1 - 0.99) = 5 %: 12x my own floor (0.4 %), 6x below the 30 % every bad candidate reaches
+    latency: {max_burn_rate: 2}         # ... or its share slower than 0.09s exceeds 2 x (1 - 0.95) = 10 %: 2.5x my own floor (~4 %), 3x below 30 %
+    min_requests: 150                   # canary searches a step must have seen before it may pass (>= 20)
+    interval: 5s                        # how often the gate reads Prometheus (1s to 30s)
+  steps:                                # canary weights in per cent (1 to 5 steps, strictly increasing, the first
+    - {weight: 10, min_duration: 45s}   # at most 20, each 1 to 99); min_duration 5s to 120s. After the last
+    - {weight: 50, min_duration: 20s}   # step passes, promote.
+  timeout: 170s                         # the script's own deadline, at most 170s (the course kills it at 180 s)
+  shadow: {tool: nginx, min_requests: 150}   # Stretch 1: more than the 120 searches a hang may answer
+  flag: null                            # Stretch 2 not attempted
