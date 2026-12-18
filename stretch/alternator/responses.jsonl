@@ -1,0 +1,6 @@
+{"TableDescription":{"TableName":"ticket_notes","BillingMode":"PAY_PER_REQUEST","AttributeDefinitions":[{"AttributeName":"ticket_id","AttributeType":"S"},{"AttributeName":"n","AttributeType":"N"}],"KeySchema":[{"AttributeName":"ticket_id","KeyType":"HASH"},{"AttributeName":"n","KeyType":"RANGE"}],"CreationDateTime":1797578117.074,"TableStatus":"ACTIVE","TableId":"c6bf3b20-fab2-11f1-90d5-e5691bca5f1f"}}
+{}
+{}
+{"Item":{"ticket_id":{"S":"T-1"},"n":{"N":"2"},"text":{"S":"Password reset sent"}}}
+{"Count":2,"ScannedCount":2,"Items":[{"ticket_id":{"S":"T-1"},"n":{"N":"1"},"text":{"S":"Customer cannot log in"}},{"ticket_id":{"S":"T-1"},"n":{"N":"2"},"text":{"S":"Password reset sent"}}]}
+{"TableDescription":{"TableName":"ticket_notes","TableSizeBytes":0,"TableStatus":"DELETING","TableArn":"arn:scylla:alternator:alternator_ticket_notes:scylla:table/ticket_notes","TableId":"c6bf3b20-fab2-11f1-90d5-e5691bca5f1f","BillingModeSummary":{"LastUpdateToPayPerRequestDateTime":1797578117.074,"BillingMode":"PAY_PER_REQUEST"},"ProvisionedThroughput":{"ReadCapacityUnits":0,"WriteCapacityUnits":0,"NumberOfDecreasesToday":0},"WarmThroughput":{"ReadUnitsPerSecond":0,"WriteUnitsPerSecond":0,"Status":"DELETING"}}}

@@ -1,0 +1,6 @@
+{"target":"DynamoDB_20120810.CreateTable","body":{"TableName":"ticket_notes","BillingMode":"PAY_PER_REQUEST","AttributeDefinitions":[{"AttributeName":"ticket_id","AttributeType":"S"},{"AttributeName":"n","AttributeType":"N"}],"KeySchema":[{"AttributeName":"ticket_id","KeyType":"HASH"},{"AttributeName":"n","KeyType":"RANGE"}]}}
+{"target":"DynamoDB_20120810.PutItem","body":{"TableName":"ticket_notes","Item":{"ticket_id":{"S":"T-1"},"n":{"N":"1"},"text":{"S":"Customer cannot log in"}}}}
+{"target":"DynamoDB_20120810.PutItem","body":{"TableName":"ticket_notes","Item":{"ticket_id":{"S":"T-1"},"n":{"N":"2"},"text":{"S":"Password reset sent"}}}}
+{"target":"DynamoDB_20120810.GetItem","body":{"TableName":"ticket_notes","Key":{"ticket_id":{"S":"T-1"},"n":{"N":"2"}},"ConsistentRead":true}}
+{"target":"DynamoDB_20120810.Query","body":{"TableName":"ticket_notes","KeyConditionExpression":"ticket_id = :t","ExpressionAttributeValues":{":t":{"S":"T-1"}},"ConsistentRead":true}}
+{"target":"DynamoDB_20120810.DeleteTable","body":{"TableName":"ticket_notes"}}
